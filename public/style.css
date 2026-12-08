@@ -995,6 +995,11 @@ kbd {
 .modal.is-open {
 	opacity: 1;
 	visibility: visible;
+	/* Become visible instantly on open so JS can move focus into the dialog;
+	   the base rule's delayed visibility still applies when closing. */
+	transition:
+		opacity var(--transition-base),
+		visibility 0s;
 }
 
 .modal__overlay {
