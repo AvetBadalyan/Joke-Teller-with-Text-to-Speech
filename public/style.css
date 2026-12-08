@@ -247,18 +247,20 @@ kbd {
    ──────────────────────────────────────────────────────────── */
 
 /*
- * .app fills exactly the viewport height with flexbox distribution.
- * 100dvh accounts for mobile browser chrome; 100vh is fallback.
+ * .app uses min-height so the page grows naturally when content is taller
+ * than the viewport. The browser's native scrollbar handles overflow instead
+ * of an inner div scrollbar, which looks more intentional and is better UX.
+ * On tall viewports .main {flex:1} + justify-content:center keeps content
+ * vertically centred without any extra markup.
  */
 .app {
 	display: flex;
 	flex-direction: column;
-	height: 100vh;
-	height: 100dvh;
+	min-height: 100vh;
+	min-height: 100dvh;
 	max-width: 740px;
 	margin: 0 auto;
 	padding: var(--space-4);
-	overflow-y: auto;
 }
 
 .main {
@@ -1268,7 +1270,7 @@ kbd {
 	}
 
 	.app {
-		padding: var(--space-2);
+		padding: var(--space-3); /* 12px — matches Material/iOS recommended minimum */
 	}
 
 	.main {
@@ -1460,7 +1462,7 @@ kbd {
 
 @media (max-width: 360px) {
 	.app {
-		padding: var(--space-1);
+		padding: var(--space-2); /* 8px — tightest sensible padding on tiny screens */
 	}
 
 	.main {
@@ -1631,8 +1633,9 @@ kbd {
 
 @media (max-height: 500px) and (orientation: landscape) {
 	.app {
+		/* overflow-y not needed: min-height on base means the page scrolls
+		   natively if content overflows, same as every other breakpoint. */
 		padding: var(--space-2);
-		overflow-y: auto;
 	}
 
 	.main {
@@ -1741,7 +1744,8 @@ kbd {
 		font-size: 0.75rem;
 	}
 
-	.keyboard-hint {
+	.keyboard-hint,
+	.voice-hint {
 		display: none;
 	}
 
