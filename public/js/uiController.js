@@ -51,6 +51,7 @@ function initUI() {
 		soundWave: document.getElementById('soundWave'),
 		voiceSelect: document.getElementById('voiceSelect'),
 		previewVoiceBtn: document.getElementById('previewVoiceBtn'),
+		voiceHint: document.getElementById('voiceHint'),
 		jokeAnnouncement: document.getElementById('jokeAnnouncement'),
 		toastContainer: document.getElementById('toastContainer'),
 		confirmModal: document.getElementById('confirmModal'),
@@ -58,7 +59,11 @@ function initUI() {
 		confirmModalTitle: document.getElementById('confirmModalTitle'),
 		confirmModalMessage: document.getElementById('confirmModalMessage'),
 		confirmModalConfirmBtn: document.getElementById('confirmModalConfirmBtn'),
-		confirmModalCancelBtn: document.getElementById('confirmModalCancelBtn')
+		confirmModalCancelBtn: document.getElementById('confirmModalCancelBtn'),
+		// Main page regions — set inert when sidebar or modal captures focus
+		appHeader: document.getElementById('appHeader'),
+		appMain: document.getElementById('appMain'),
+		appFooter: document.getElementById('appFooter')
 	}
 
 	initTheme()
@@ -142,7 +147,9 @@ function setRobotSpeaking(isSpeaking) {
 
 function setActiveCategory(categorySlug) {
 	elements.categoryButtons.forEach(btn => {
-		btn.classList.toggle('active', btn.dataset.category === categorySlug)
+		const isActive = btn.dataset.category === categorySlug
+		btn.classList.toggle('active', isActive)
+		btn.setAttribute('aria-pressed', isActive ? 'true' : 'false')
 	})
 }
 
@@ -156,6 +163,10 @@ function openSidebar() {
 	elements.savedJokesSidebar.removeAttribute('inert')
 	elements.savedJokesSidebar.setAttribute('aria-hidden', 'false')
 	elements.savedJokesToggleBtn.setAttribute('aria-expanded', 'true')
+	// Make the main content inert so keyboard focus stays inside the sidebar
+	elements.appHeader.inert = true
+	elements.appMain.inert = true
+	elements.appFooter.inert = true
 	document.body.style.overflow = 'hidden'
 	elements.closeSidebarBtn.focus()
 }
@@ -166,6 +177,10 @@ function closeSidebar() {
 	elements.savedJokesSidebar.setAttribute('inert', '')
 	elements.savedJokesSidebar.setAttribute('aria-hidden', 'true')
 	elements.savedJokesToggleBtn.setAttribute('aria-expanded', 'false')
+	// Restore main content interactivity
+	elements.appHeader.inert = false
+	elements.appMain.inert = false
+	elements.appFooter.inert = false
 	document.body.style.overflow = ''
 	elements.savedJokesToggleBtn.focus()
 }
@@ -183,7 +198,17 @@ function renderSavedJokes(savedJokes, callbacks) {
 	savedJokesData = savedJokes
 	savedJokesCallbacks = callbacks
 
-	elements.savedJokesCount.textContent = savedJokes.length
+	const count = savedJokes.length
+	elements.savedJokesCount.textContent = count
+
+	// Update the toggle button's accessible label so screen readers hear the count
+	const countLabel =
+		count === 0
+			? 'Saved jokes, none saved'
+			: count === 1
+				? 'Saved jokes, 1 saved'
+				: `Saved jokes, ${count} saved`
+	elements.savedJokesToggleBtn.setAttribute('aria-label', countLabel)
 
 	if (savedJokes.length === 0) {
 		elements.savedJokesList.innerHTML = ''
@@ -215,6 +240,10 @@ function renderSavedJokes(savedJokes, callbacks) {
 
 function setSaveButtonState(isSaved) {
 	elements.saveJokeIcon.textContent = isSaved ? '❤️' : '🤍'
+	elements.saveJokeBtn.setAttribute(
+		'aria-label',
+		isSaved ? 'Remove joke from collection' : 'Save joke to collection'
+	)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -235,14 +264,16 @@ function populateVoiceDropdown(voices, selectedName) {
 
 	if (voices.length === 0) {
 		select.innerHTML = '<option value="">No voices available</option>'
+		elements.voiceHint.textContent =
+			'No voices found on this device. Jokes will show as text only.'
 		return
 	}
 
 	select.innerHTML = voices
-		.map(
-			name =>
-				`<option value="${name}"${name === selectedName ? ' selected' : ''}>${name}</option>`
-		)
+		.map(name => {
+			const escaped = escapeHtml(name)
+			return `<option value="${escaped}"${name === selectedName ? ' selected' : ''}>${escaped}</option>`
+		})
 		.join('')
 }
 
@@ -253,8 +284,9 @@ function populateVoiceDropdown(voices, selectedName) {
 function initTheme() {
 	const saved = Storage.get(CONFIG.storageKeys.colorTheme)
 	const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-	document.documentElement.dataset.theme =
-		saved ?? (prefersDark ? 'dark' : 'light')
+	const theme = saved ?? (prefersDark ? 'dark' : 'light')
+	document.documentElement.dataset.theme = theme
+	updateThemeToggleState(theme)
 }
 
 function toggleTheme() {
@@ -262,7 +294,20 @@ function toggleTheme() {
 	const newTheme = html.dataset.theme === 'dark' ? 'light' : 'dark'
 	html.dataset.theme = newTheme
 	Storage.set(CONFIG.storageKeys.colorTheme, newTheme)
+	updateThemeToggleState(newTheme)
 	return newTheme
+}
+
+/**
+ * Keeps the theme-toggle button label in sync: it describes the NEXT action.
+ */
+function updateThemeToggleState(theme) {
+	const btn = elements.themeToggleBtn
+	if (!btn) return
+	btn.setAttribute(
+		'aria-label',
+		theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+	)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -357,6 +402,25 @@ function confirmDialog({
 			if (e.key === 'Escape') {
 				e.stopPropagation()
 				onCancel()
+				return
+			}
+			// Focus trap: cycle Tab/Shift-Tab between the two modal buttons
+			if (e.key === 'Tab') {
+				const isOnConfirm = document.activeElement === confirmModalConfirmBtn
+				const isOnCancel = document.activeElement === confirmModalCancelBtn
+				if (e.shiftKey) {
+					// Shift-Tab on the first button → jump to the last
+					if (isOnCancel) {
+						e.preventDefault()
+						confirmModalConfirmBtn.focus()
+					}
+				} else {
+					// Tab on the last button → jump to the first
+					if (isOnConfirm) {
+						e.preventDefault()
+						confirmModalCancelBtn.focus()
+					}
+				}
 			}
 		}
 
@@ -384,6 +448,13 @@ function escapeHtml(value) {
 
 /** Typewriter effect — stops if a newer joke starts (gen mismatch) */
 function typeText(el, text, gen, onDone) {
+	// Respect reduced-motion preference: show text instantly with no animation
+	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		el.textContent = text
+		if (onDone) onDone()
+		return
+	}
+
 	let i = 0
 	el.classList.add('typing-cursor')
 

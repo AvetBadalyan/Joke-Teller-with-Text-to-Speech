@@ -5,6 +5,23 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Offline — Joke Teller</title>
 		<link rel="icon" type="image/png" href="favicon.png" />
+		<!--
+			Anti-FOUC: apply the user's saved theme before first paint
+			so this page never flashes the wrong colour scheme.
+		-->
+		<script>
+			;(function () {
+				try {
+					var saved = localStorage.getItem('jokeTeller_colorTheme')
+					var theme = saved
+						? JSON.parse(saved)
+						: window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+					document.documentElement.setAttribute('data-theme', theme)
+				} catch (e) {}
+			})()
+		</script>
 		<link rel="stylesheet" href="style.css" />
 		<style>
 			.offline-page {
@@ -46,10 +63,15 @@
 			</p>
 			<button
 				class="btn btn--primary btn--large"
-				onclick="window.location.reload()"
+				id="retryBtn"
 			>
 				Try again
 			</button>
 		</div>
+		<script>
+			document.getElementById('retryBtn').addEventListener('click', function () {
+				window.location.reload()
+			})
+		</script>
 	</body>
 </html>

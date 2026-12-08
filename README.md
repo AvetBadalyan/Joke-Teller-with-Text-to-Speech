@@ -17,8 +17,8 @@ HTML, CSS, and JavaScript.
   built-in `speechSynthesis` API (no API key needed)
 - **Voice Selector** — Choose from all available browser voices; selection
   persists across sessions
-- **6 Joke Categories** — Random, Coding, Dad Jokes, Spooky, Holiday,
-  Miscellaneous — last selection remembered on reload
+- **7 Joke Categories** — Random, Coding, Wordplay, Dark, Halloween, Holiday,
+  Other — last selection remembered on reload
 - **Saved Jokes** — Save and replay favourites; persisted to `localStorage`
 - **Share & Copy** — Web Share API on mobile, clipboard fallback on desktop
 - **Dark / Light Mode** — System preference detected, choice saved automatically
@@ -44,7 +44,7 @@ Pure JavaScript — no frameworks, no build step.
 | JavaScript ES6+                    | Modular architecture, async/await                |
 | Web Speech API (`speechSynthesis`) | Text-to-speech + voice selection                 |
 | localStorage                       | Saved jokes, theme, voice & category persistence |
-| Service Worker                     | PWA, offline support, network-first caching      |
+| Service Worker                     | PWA, offline support, network-first caching (v1.9.0) |
 
 ## 📁 Project Structure
 
@@ -54,7 +54,7 @@ public/
 ├── offline.html            # Offline fallback page
 ├── style.css               # All styles — design tokens, components, responsive
 ├── manifest.json           # PWA manifest
-├── service-worker.js       # Service worker (network-first, v1.2.1)
+├── service-worker.js       # Service worker (network-first, v1.9.0)
 └── js/
     ├── config.js           # Centralised settings (API URLs, timing, storage keys)
     ├── storage.js          # localStorage wrapper with error handling

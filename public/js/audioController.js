@@ -22,7 +22,18 @@ function initAudio({ onStart, onEnd } = {}) {
 	onSpeechStart = onStart ?? (() => {})
 	onSpeechEnd = onEnd ?? (() => {})
 
-	if (!synth) return
+	if (!synth) {
+		// Speech synthesis not supported — show a clear message and disable controls
+		UI.populateVoiceDropdown([], '')
+		if (UI.elements.previewVoiceBtn) {
+			UI.elements.previewVoiceBtn.disabled = true
+			UI.elements.previewVoiceBtn.title = 'Text-to-speech not supported in this browser'
+		}
+		if (UI.elements.voiceSelect) {
+			UI.elements.voiceSelect.disabled = true
+		}
+		return
+	}
 
 	const loadVoices = () => {
 		const voices = synth.getVoices()
@@ -72,7 +83,14 @@ function speak(text) {
 	utterance.voice = selectedVoice
 	utterance.onstart = () => onSpeechStart()
 	utterance.onend = () => onSpeechEnd()
-	utterance.onerror = () => onSpeechEnd()
+	utterance.onerror = e => {
+		// 'interrupted' and 'canceled' are fired when synth.cancel() was called
+		// intentionally (e.g. starting a new joke). Don't stop the robot animation
+		// for those — the new utterance's onstart will handle it.
+		if (e.error !== 'interrupted' && e.error !== 'canceled') {
+			onSpeechEnd()
+		}
+	}
 
 	synth.speak(utterance)
 }

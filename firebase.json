@@ -2,6 +2,69 @@
 	"hosting": {
 		"site": "get-joke-f9568",
 		"public": "public",
-		"ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+		"ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+		"headers": [
+			{
+				"source": "**",
+				"headers": [
+					{
+						"key": "X-Content-Type-Options",
+						"value": "nosniff"
+					},
+					{
+						"key": "X-Frame-Options",
+						"value": "DENY"
+					},
+					{
+						"key": "Referrer-Policy",
+						"value": "strict-origin-when-cross-origin"
+					},
+					{
+						"key": "Permissions-Policy",
+						"value": "geolocation=(), microphone=(), camera=()"
+					},
+					{
+						"key": "Content-Security-Policy",
+						"value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; connect-src 'self' https://v2.jokeapi.dev; img-src 'self' data:; worker-src 'self'"
+					}
+				]
+			},
+			{
+				"source": "**/*.@(js|css)",
+				"headers": [
+					{
+						"key": "Cache-Control",
+						"value": "no-cache"
+					}
+				]
+			},
+			{
+				"source": "**/*.@(png|gif|jpg|webp|ico|woff2)",
+				"headers": [
+					{
+						"key": "Cache-Control",
+						"value": "public, max-age=86400"
+					}
+				]
+			},
+			{
+				"source": "/",
+				"headers": [
+					{
+						"key": "Cache-Control",
+						"value": "no-cache"
+					}
+				]
+			},
+			{
+				"source": "*.html",
+				"headers": [
+					{
+						"key": "Cache-Control",
+						"value": "no-cache"
+					}
+				]
+			}
+		]
 	}
 }

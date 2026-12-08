@@ -22,6 +22,12 @@
 			content="index, follow"
 		/>
 
+		<!-- Canonical URL -->
+		<link
+			rel="canonical"
+			href="https://get-joke-f9568.web.app"
+		/>
+
 		<!-- Open Graph / Social sharing -->
 		<meta
 			property="og:type"
@@ -39,8 +45,59 @@
 			property="og:url"
 			content="https://get-joke-f9568.web.app"
 		/>
+		<meta
+			property="og:image"
+			content="https://get-joke-f9568.web.app/og-image.png"
+		/>
+		<meta
+			property="og:image:width"
+			content="1280"
+		/>
+		<meta
+			property="og:image:height"
+			content="800"
+		/>
+
+		<!-- Twitter / X card -->
+		<meta
+			name="twitter:card"
+			content="summary_large_image"
+		/>
+		<meta
+			name="twitter:title"
+			content="Joke Teller | AI Comedy Robot"
+		/>
+		<meta
+			name="twitter:description"
+			content="An AI comedy robot that tells jokes with text-to-speech, categories, and a saved jokes collection."
+		/>
+		<meta
+			name="twitter:image"
+			content="https://get-joke-f9568.web.app/og-image.png"
+		/>
 
 		<title>Joke Teller | AI Comedy Robot</title>
+
+		<!--
+			Anti-FOUC: read saved theme preference (or OS preference) before the
+			first paint so the page never flashes the wrong theme.
+			Must run synchronously in <head>, before the stylesheet is applied.
+		-->
+		<script>
+			;(function () {
+				try {
+					var saved = localStorage.getItem('jokeTeller_colorTheme')
+					var theme = saved
+						? JSON.parse(saved)
+						: window.matchMedia('(prefers-color-scheme: dark)').matches
+							? 'dark'
+							: 'light'
+					document.documentElement.setAttribute('data-theme', theme)
+				} catch (e) {
+					/* localStorage blocked (e.g. private browsing) — keep default dark */
+				}
+			})()
+		</script>
 
 		<!-- PWA manifest & icons -->
 		<link
@@ -57,7 +114,9 @@
 			href="icon-192.png"
 		/>
 
-		<!-- Fonts -->
+		<!-- Fonts — loaded asynchronously to avoid render-blocking.
+			 The onload trick: start as preload (non-blocking), switch to stylesheet once
+			 the CSS is fetched. The <noscript> fallback handles JS-disabled browsers. -->
 		<link
 			rel="preconnect"
 			href="https://fonts.googleapis.com"
@@ -68,9 +127,17 @@
 			crossorigin
 		/>
 		<link
+			rel="preload"
+			as="style"
 			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
-			rel="stylesheet"
+			onload="this.onload=null;this.rel='stylesheet'"
 		/>
+		<noscript>
+			<link
+				rel="stylesheet"
+				href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+			/>
+		</noscript>
 
 		<link
 			rel="stylesheet"
@@ -78,12 +145,21 @@
 		/>
 	</head>
 	<body>
+		<!-- Skip-nav: visually hidden until focused by keyboard users -->
+		<a
+			href="#appMain"
+			class="skip-link"
+		>Skip to main content</a>
+
 		<div
 			class="app"
 			id="app"
 		>
 			<!-- ── HEADER ─────────────────────────────────────────── -->
-			<header class="header">
+			<header
+				class="header"
+				id="appHeader"
+			>
 				<div class="header__brand">
 					<span
 						class="header__logo"
@@ -134,7 +210,7 @@
 					<button
 						class="btn btn--icon"
 						id="savedJokesToggleBtn"
-						aria-label="Open saved jokes"
+						aria-label="Saved jokes"
 						aria-expanded="false"
 						aria-controls="savedJokesSidebar"
 						title="Saved jokes"
@@ -143,6 +219,7 @@
 						<span
 							class="notification-badge"
 							id="savedJokesCount"
+							aria-hidden="true"
 						>
 							0
 						</span>
@@ -151,7 +228,10 @@
 			</header>
 
 			<!-- ── MAIN CONTENT ───────────────────────────────────── -->
-			<main class="main">
+			<main
+				class="main"
+				id="appMain"
+			>
 				<!-- Robot image + sound wave animation -->
 				<section
 					class="robot-section"
@@ -165,6 +245,9 @@
 							src="robot.gif"
 							alt=""
 							class="robot__image"
+							width="120"
+							height="90"
+							fetchpriority="high"
 						/>
 					</div>
 
@@ -274,6 +357,7 @@
 						<button
 							class="category-btn active"
 							data-category="Any"
+							aria-pressed="true"
 						>
 							<span
 								class="category-btn__icon"
@@ -287,6 +371,7 @@
 						<button
 							class="category-btn"
 							data-category="Programming"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -300,6 +385,7 @@
 						<button
 							class="category-btn"
 							data-category="Pun"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -313,6 +399,7 @@
 						<button
 							class="category-btn"
 							data-category="Dark"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -326,6 +413,7 @@
 						<button
 							class="category-btn"
 							data-category="Spooky"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -339,6 +427,7 @@
 						<button
 							class="category-btn"
 							data-category="Christmas"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -352,6 +441,7 @@
 						<button
 							class="category-btn"
 							data-category="Misc"
+							aria-pressed="false"
 						>
 							<span
 								class="category-btn__icon"
@@ -369,7 +459,6 @@
 					<button
 						class="btn btn--primary btn--large"
 						id="tellJokeBtn"
-						aria-label="Fetch and read a new joke"
 					>
 						<span class="btn__label">Tell Me a Joke</span>
 						<span
@@ -392,6 +481,7 @@
 						<select
 							id="voiceSelect"
 							class="voice-selector__dropdown"
+							aria-describedby="voiceHint"
 						>
 							<option value="">Loading voices...</option>
 						</select>
@@ -404,6 +494,14 @@
 							▶️
 						</button>
 					</div>
+
+					<p
+						class="voice-hint"
+						id="voiceHint"
+					>
+						Pick a voice, then press ▶ to hear a sample. Voices come from your
+						device.
+					</p>
 
 					<p
 						class="keyboard-hint"
@@ -526,7 +624,10 @@
 			></div>
 
 			<!-- Footer sits inside .app so margin-top: auto pushes it to the bottom -->
-			<footer class="footer">
+			<footer
+				class="footer"
+				id="appFooter"
+			>
 				<p>
 					Made with 💜 by
 					<strong>Avet Badalyan</strong>

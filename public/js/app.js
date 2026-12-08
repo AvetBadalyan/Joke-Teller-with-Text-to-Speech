@@ -213,6 +213,8 @@ function incrementTotalJokesHeard() {
 
 function handleKeyboardShortcut(event) {
 	if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return
+	// Let browser and OS shortcuts (Ctrl/Cmd/Alt combos) pass through untouched
+	if (event.ctrlKey || event.metaKey || event.altKey) return
 
 	// Confirmation modal handles its own keys (Escape closes it via capture phase)
 	if (UI.isConfirmOpen()) return
