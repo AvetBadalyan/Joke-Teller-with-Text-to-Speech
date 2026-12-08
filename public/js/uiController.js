@@ -201,7 +201,7 @@ function renderSavedJokes(savedJokes, callbacks) {
 	elements.savedJokesCount.textContent = count
 
 	// Update the toggle button's accessible label so screen readers hear the count
-	const countLabel = `Saved jokes, ${count === 0 ? 'none' : count} saved`
+	const countLabel = `Saved jokes, ${count} saved`
 	elements.savedJokesToggleBtn.setAttribute('aria-label', countLabel)
 
 	if (count === 0) {
