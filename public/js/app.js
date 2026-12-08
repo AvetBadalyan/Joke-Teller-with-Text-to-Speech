@@ -8,7 +8,6 @@
 
 let currentJoke = null
 let savedJokes = []
-let totalJokesHeard = 0
 let isFetchingJoke = false
 
 // --- Init --------------------------------------------------------------------
@@ -35,8 +34,6 @@ function loadPersistedData() {
 	savedJokes = Storage.get(CONFIG.storageKeys.savedJokes, [])
 	refreshSavedJokes()
 
-	totalJokesHeard = Storage.get(CONFIG.storageKeys.totalJokesHeard, 0)
-	UI.updateTotalJokesHeard(totalJokesHeard)
 
 	const savedCategory = Storage.get(CONFIG.storageKeys.selectedCategory, 'Any')
 	selectCategory(savedCategory)
@@ -88,7 +85,6 @@ async function fetchAndShowJoke() {
 		currentJoke = await JokeService.fetchJoke()
 		UI.displayJoke(currentJoke)
 		UI.setSaveButtonState(isJokeSaved(currentJoke))
-		incrementTotalJokesHeard()
 		AudioController.speakJoke(currentJoke.fullText)
 	} catch {
 		UI.showToast(
@@ -198,13 +194,6 @@ async function copyCurrentJoke() {
 	}
 }
 
-// --- Stats -------------------------------------------------------------------
-
-function incrementTotalJokesHeard() {
-	totalJokesHeard++
-	Storage.set(CONFIG.storageKeys.totalJokesHeard, totalJokesHeard)
-	UI.updateTotalJokesHeard(totalJokesHeard)
-}
 
 // --- Keyboard ----------------------------------------------------------------
 

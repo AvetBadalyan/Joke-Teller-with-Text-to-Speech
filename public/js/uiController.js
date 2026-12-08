@@ -46,7 +46,6 @@ function initUI() {
 		closeSidebarBtn: document.getElementById('closeSidebarBtn'),
 		sidebarOverlay: document.getElementById('sidebarOverlay'),
 		clearSavedJokesBtn: document.getElementById('clearSavedJokesBtn'),
-		totalJokesHeardCount: document.getElementById('totalJokesHeardCount'),
 		robotWrapper: document.getElementById('robotWrapper'),
 		soundWave: document.getElementById('soundWave'),
 		voiceSelect: document.getElementById('voiceSelect'),
@@ -239,14 +238,6 @@ function setSaveButtonState(isSaved) {
 		'aria-label',
 		isSaved ? 'Remove joke from collection' : 'Save joke to collection'
 	)
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Stats
-// ─────────────────────────────────────────────────────────────────────────────
-
-function updateTotalJokesHeard(count) {
-	elements.totalJokesHeardCount.textContent = count
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -476,7 +467,6 @@ const UI = {
 	isConfirmOpen,
 	renderSavedJokes,
 	setSaveButtonState,
-	updateTotalJokesHeard,
 	populateVoiceDropdown,
 	toggleTheme,
 	showToast,

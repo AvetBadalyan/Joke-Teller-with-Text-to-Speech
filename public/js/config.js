@@ -10,7 +10,6 @@ const CONFIG = Object.freeze({
 
 	storageKeys: {
 		savedJokes: 'jokeTeller_savedJokes',
-		totalJokesHeard: 'jokeTeller_totalJokesHeard',
 		colorTheme: 'jokeTeller_colorTheme',
 		selectedVoice: 'jokeTeller_selectedVoice',
 		selectedCategory: 'jokeTeller_selectedCategory'
