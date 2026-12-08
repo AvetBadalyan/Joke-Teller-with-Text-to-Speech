@@ -1270,7 +1270,7 @@ kbd {
 	}
 
 	.app {
-		padding: var(--space-3); /* 12px — matches Material/iOS recommended minimum */
+		padding: var(--space-4); /* 16px — Material compact-width screen margin */
 	}
 
 	.main {
@@ -1462,7 +1462,7 @@ kbd {
 
 @media (max-width: 360px) {
 	.app {
-		padding: var(--space-2); /* 8px — tightest sensible padding on tiny screens */
+		padding: var(--space-3); /* 12px — tiny screens (≤360px) */
 	}
 
 	.main {
