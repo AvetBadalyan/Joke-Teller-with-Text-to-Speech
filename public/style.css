@@ -1350,11 +1350,6 @@ kbd {
 		font-size: 0.8125rem;
 	}
 
-	/* Show only the icon on mobile — labels are too wide */
-	.category-btn__label {
-		display: none;
-	}
-
 	.category-btn__icon {
 		font-size: 1.125rem;
 	}
@@ -1761,10 +1756,6 @@ kbd {
 		padding: var(--space-1);
 	}
 
-	.category-btn__label {
-		display: none;
-	}
-
 	.category-btn__icon {
 		font-size: 0.9375rem;
 	}
@@ -1801,6 +1792,22 @@ kbd {
 
 	.footer {
 		display: none;
+	}
+}
+
+/*
+ * Icon-only category buttons on phones and in landscape: labels are too wide,
+ * so hide them visually but keep them as the buttons' accessible names.
+ */
+@media (max-width: 480px), (max-height: 500px) and (orientation: landscape) {
+	.category-btn__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
 	}
 }
 
