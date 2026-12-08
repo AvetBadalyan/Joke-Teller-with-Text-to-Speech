@@ -25,12 +25,15 @@ function init() {
 	attachEventListeners()
 }
 
-function loadPersistedData() {
-	savedJokes = Storage.get(CONFIG.storageKeys.savedJokes, [])
+function refreshSavedJokes() {
 	UI.renderSavedJokes(savedJokes, {
 		onRemove: removeSavedJoke,
 		onPlay: playSavedJoke
 	})
+}
+function loadPersistedData() {
+	savedJokes = Storage.get(CONFIG.storageKeys.savedJokes, [])
+	refreshSavedJokes()
 
 	totalJokesHeard = Storage.get(CONFIG.storageKeys.totalJokesHeard, 0)
 	UI.updateTotalJokesHeard(totalJokesHeard)
@@ -142,20 +145,14 @@ async function clearAllSavedJokes() {
 
 	savedJokes = []
 	Storage.remove(CONFIG.storageKeys.savedJokes)
-	UI.renderSavedJokes(savedJokes, {
-		onRemove: removeSavedJoke,
-		onPlay: playSavedJoke
-	})
+	refreshSavedJokes()
 	if (currentJoke) UI.setSaveButtonState(false)
 	UI.showToast('All saved jokes removed', 'info')
 }
 
 function persistSavedJokes() {
 	Storage.set(CONFIG.storageKeys.savedJokes, savedJokes)
-	UI.renderSavedJokes(savedJokes, {
-		onRemove: removeSavedJoke,
-		onPlay: playSavedJoke
-	})
+	refreshSavedJokes()
 }
 
 function playSavedJoke(joke) {

@@ -202,15 +202,10 @@ function renderSavedJokes(savedJokes, callbacks) {
 	elements.savedJokesCount.textContent = count
 
 	// Update the toggle button's accessible label so screen readers hear the count
-	const countLabel =
-		count === 0
-			? 'Saved jokes, none saved'
-			: count === 1
-				? 'Saved jokes, 1 saved'
-				: `Saved jokes, ${count} saved`
+	const countLabel = `Saved jokes, ${count === 0 ? 'none' : count} saved`
 	elements.savedJokesToggleBtn.setAttribute('aria-label', countLabel)
 
-	if (savedJokes.length === 0) {
+	if (count === 0) {
 		elements.savedJokesList.innerHTML = ''
 		elements.savedJokesList.appendChild(elements.savedJokesEmptyMsg)
 		elements.savedJokesEmptyMsg.hidden = false
@@ -404,26 +399,13 @@ function confirmDialog({
 				onCancel()
 				return
 			}
-			// Focus trap: cycle Tab/Shift-Tab between the two modal buttons
+			// Focus trap: with only two buttons, Tab in either direction swaps them
 			if (e.key === 'Tab') {
-				const isOnConfirm = document.activeElement === confirmModalConfirmBtn
-				const isOnCancel = document.activeElement === confirmModalCancelBtn
-				if (e.shiftKey) {
-					// Shift-Tab on the first button → jump to the last
-					if (isOnCancel) {
-						e.preventDefault()
-						confirmModalConfirmBtn.focus()
-					}
-				} else {
-					// Tab on the last button → jump to the first
-					if (isOnConfirm) {
-						e.preventDefault()
-						confirmModalCancelBtn.focus()
-					}
-				}
+				e.preventDefault()
+				const onConfirmBtn = document.activeElement === confirmModalConfirmBtn
+				;(onConfirmBtn ? confirmModalCancelBtn : confirmModalConfirmBtn).focus()
 			}
 		}
-
 		confirmModalConfirmBtn.addEventListener('click', onConfirm)
 		confirmModalCancelBtn.addEventListener('click', onCancel)
 		confirmModalOverlay.addEventListener('click', onCancel)
@@ -451,7 +433,7 @@ function typeText(el, text, gen, onDone) {
 	// Respect reduced-motion preference: show text instantly with no animation
 	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		el.textContent = text
-		if (onDone) onDone()
+		onDone?.()
 		return
 	}
 
@@ -468,7 +450,7 @@ function typeText(el, text, gen, onDone) {
 			setTimeout(next, CONFIG.timing.typewriterCharDelay)
 		} else {
 			el.classList.remove('typing-cursor')
-			if (onDone) onDone()
+			onDone?.()
 		}
 	}
 
