@@ -1341,8 +1341,10 @@ kbd {
 		font-size: 1.125rem;
 	}
 
+	/* Keep all seven icon buttons on one row on typical phones */
 	.category-filter__buttons {
-		gap: var(--space-2);
+		gap: var(--space-1);
+		justify-content: space-evenly;
 	}
 
 	.category-btn {
