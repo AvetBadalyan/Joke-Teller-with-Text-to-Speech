@@ -8,6 +8,7 @@
  */
 
 const synth = window.speechSynthesis
+const VOICE_LOAD_TIMEOUT_MS = 2000
 const PREVIEW_PHRASE = 'Hey there! Ready to hear some jokes?'
 
 let onSpeechStart = () => {}
@@ -41,10 +42,18 @@ function initAudio({ onStart, onEnd } = {}) {
 
 		selectedVoice = pickVoice(voices)
 		UI.populateVoiceDropdown(getVoiceOptions(voices), selectedVoice?.name ?? '')
+		UI.elements.previewVoiceBtn.disabled = false
 	}
 
 	loadVoices()
 	synth.addEventListener('voiceschanged', loadVoices)
+	// Some browsers never fire "voiceschanged" when the device has no voices.
+	// Stop showing "Loading voices..." forever and disable the preview button.
+	setTimeout(() => {
+		if (synth.getVoices().length) return
+		UI.populateVoiceDropdown([], '')
+		UI.elements.previewVoiceBtn.disabled = true
+	}, VOICE_LOAD_TIMEOUT_MS)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

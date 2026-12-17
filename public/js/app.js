@@ -213,8 +213,8 @@ function handleKeyboardShortcut(event) {
 
 	switch (event.code) {
 		case 'Space':
-			// Skip if the button itself is focused — it will fire its own click event
-			if (event.target !== UI.elements.tellJokeBtn) {
+			// Space on a focused button or link must activate that control, not fetch a joke
+			if (!event.target.closest('button, a')) {
 				event.preventDefault()
 				fetchAndShowJoke()
 			}

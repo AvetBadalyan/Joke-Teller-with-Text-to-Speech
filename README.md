@@ -44,7 +44,7 @@ Pure JavaScript — no frameworks, no build step.
 | JavaScript ES6+                    | Modular architecture, async/await                |
 | Web Speech API (`speechSynthesis`) | Text-to-speech + voice selection                 |
 | localStorage                       | Saved jokes, theme, voice & category persistence |
-| Service Worker                     | PWA, offline support, network-first caching (v1.9.0) |
+| Service Worker                     | PWA, offline support, network-first caching (v1.10.0) |
 
 ## 📁 Project Structure
 
@@ -54,7 +54,7 @@ public/
 ├── offline.html            # Offline fallback page
 ├── style.css               # All styles — design tokens, components, responsive
 ├── manifest.json           # PWA manifest
-├── service-worker.js       # Service worker (network-first, v1.9.0)
+├── service-worker.js       # Service worker (network-first, v1.10.0)
 └── js/
     ├── config.js           # Centralised settings (API URLs, timing, storage keys)
     ├── storage.js          # localStorage wrapper with error handling

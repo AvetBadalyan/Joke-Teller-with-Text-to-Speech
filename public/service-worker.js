@@ -7,7 +7,7 @@
  * External requests (the joke API) are left untouched.
  */
 
-const CACHE_VERSION = 'v1.9.0'
+const CACHE_VERSION = 'v1.10.0'
 const CACHE_NAME = `joke-teller-${CACHE_VERSION}`
 
 const STATIC_ASSETS = [
